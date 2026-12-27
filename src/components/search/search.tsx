@@ -1,6 +1,5 @@
 import { type PropFunction, component$, useId } from '@builder.io/qwik';
 import { SearchIcon } from 'qwik-feather-icons';
-import { initializeFuzzySearcher } from '~/helpers/search';
 
 interface Props {
   label?: string;
@@ -9,17 +8,14 @@ interface Props {
   disabled?: boolean;
   hidden?: boolean;
   onKeyUp$?: PropFunction<(value: string) => void>;
-  fuzzy?: { id: string; keys: string[]; data: any };
 }
 
 export default component$((props: Props) => {
-  const { label, placeholder, name, disabled, hidden, onKeyUp$, fuzzy } = props;
+  const { label, placeholder, name, disabled, hidden, onKeyUp$ } = props;
   const randId = useId();
   const id = `text-search-${randId}`;
 
   const hiddenCssClass = hidden ? 'hidden' : '';
-
-  if (fuzzy) initializeFuzzySearcher(fuzzy.id, fuzzy.keys, fuzzy.data);
 
   return (
     <div class="flex-basis-0 relative my-2 flex grow flex-col">
@@ -28,7 +24,7 @@ export default component$((props: Props) => {
         type="text"
         id={id}
         placeholder={placeholder}
-        class={`h-full w-full appearance-none border-2 border-solid border-black bg-white p-2 pl-[40px] text-lg placeholder:text-gray-400 focus:ring-3 focus:ring-gray-400 focus:outline-hidden disabled:bg-gray-300 disabled:opacity-70 dark:border-zinc-600 dark:bg-zinc-800 dark:placeholder:text-zinc-400 dark:disabled:bg-zinc-700 ${hiddenCssClass}`}
+        class={`h-full w-full appearance-none border-2 border-solid border-black bg-white p-2 pl-10 text-lg placeholder:text-gray-400 focus:ring-3 focus:ring-gray-400 focus:outline-hidden disabled:bg-gray-300 disabled:opacity-70 dark:border-zinc-600 dark:bg-zinc-800 dark:placeholder:text-zinc-400 dark:disabled:bg-zinc-700 ${hiddenCssClass}`}
         name={name}
         disabled={disabled}
         onKeyUp$={(_, currentTarget) => {

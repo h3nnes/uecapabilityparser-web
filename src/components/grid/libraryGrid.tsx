@@ -10,7 +10,7 @@ import Cell from '~/components/grid/cell';
 import { PlusCircleIcon } from 'qwik-feather-icons';
 import Search from '../search/search';
 import type { LibraryItem } from '~/helpers/library';
-import { searchFuzzyLibrary } from '~/helpers/search';
+import { initializeFuzzySearcher, searchFuzzyLibrary } from '~/helpers/search';
 import { sleep } from '~/helpers/sleep';
 import ButtonLink from '../inputs/button-link';
 
@@ -27,6 +27,7 @@ export default component$(({ data, searchId, advancedSearchMode }: Props) => {
     return `${path}?id=${item.id}`;
   };
 
+  const searchValue = useSignal('');
   const filteredData = useSignal<LibraryItem[]>(data);
   const total = data.length;
   const count = useSignal<number>(Math.min(total, 60));
@@ -35,6 +36,12 @@ export default component$(({ data, searchId, advancedSearchMode }: Props) => {
     clientHeigth: number;
     clientWidth: number;
   }>();
+
+  const updateSearch = $(() => {
+    const value = searchValue.value;
+    filteredData.value =
+      value.trim().length == 0 ? data : searchFuzzyLibrary(searchId, value);
+  });
 
   const bumpCount = $((doc: Document) => {
     const el = doc.scrollingElement;
@@ -68,8 +75,11 @@ export default component$(({ data, searchId, advancedSearchMode }: Props) => {
 
   // eslint-disable-next-line qwik/no-use-visible-task
   useVisibleTask$(async () => {
-    // kill third-party script
-    localStorage.setItem('disable_advanced_search', 'henrik-custom-js-1');
+    // Now the first items are visible. A search made before the end has only
+    // some of the results, so repeat it.
+    initializeFuzzySearcher(searchId, ['description', 'timestamp'], data).then(
+      () => updateSearch(),
+    );
 
     while (await bumpCount(document)) {
       await sleep(200);
@@ -86,7 +96,7 @@ export default component$(({ data, searchId, advancedSearchMode }: Props) => {
   );
 
   return (
-    <div class={'mx-auto w-full max-w-7xl'}>
+    <div class={'mx-auto w-full max-w-page'}>
       <div class="flex flex-wrap-reverse gap-x-4 sm:flex-nowrap">
         {advancedSearchMode == true || (
           <div class={'w-full sm:w-auto'}>
@@ -100,23 +110,15 @@ export default component$(({ data, searchId, advancedSearchMode }: Props) => {
           placeholder={'Search logs'}
           hidden={false}
           disabled={false}
-          fuzzy={{
-            id: searchId,
-            keys: ['description', 'timestamp'],
-            data: data,
-          }}
-          onKeyUp$={async (value: string) => {
-            if (value.trim().length == 0) {
-              filteredData.value = data;
-            } else {
-              filteredData.value = searchFuzzyLibrary(searchId, value) ?? data;
-            }
+          onKeyUp$={(value: string) => {
+            searchValue.value = value;
+            updateSearch();
           }}
         />
       </div>
       <div
         class={
-          'grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'
+          'grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-8'
         }
       >
         {advancedSearchMode == true || (

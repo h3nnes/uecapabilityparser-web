@@ -8,7 +8,7 @@ import CircleSpinner from '../spinner/circle-spinner';
 import Title from '../header/title';
 import { StatusHelper } from '~/helpers/status';
 import { submitMultiPart } from '~/helpers/submit';
-import { getFormWarnings } from '~/helpers/input-warning';
+import { getFormWarnings, type FormWarning } from '~/helpers/input-warning';
 import { getSupportedLogTypeOptions } from '~/helpers/logtypes';
 import ConfirmWarnings from '../modal/confirm-warnings';
 import { AlertException } from '~/helpers/alert';
@@ -23,7 +23,7 @@ export default component$(() => {
   const formRef = useSignal<HTMLFormElement>();
   const checking = useSignal(false);
   const showWarnings = useSignal(false);
-  const warnings = useSignal<string[]>([]);
+  const warnings = useSignal<FormWarning[]>([]);
 
   const submitFun = $(async (form: HTMLFormElement) => {
     if (submitting.value) return;
@@ -70,13 +70,19 @@ export default component$(() => {
     checking.value = true;
     // Checked before the warnings, as it can't be submitted anyway
     const formData = new FormData(form);
+    // Asked only on submit, to not show too many messages while filling the form
+    const hints: FormWarning[] = [];
     for (let index = 0; index < count.value; index++) {
       const description = formData.get(`${index}-description`) as string;
-      const { error } = await checkDescription(description);
+      const { error, hint } = await checkDescription(description);
       if (error) {
         checking.value = false;
         const prefix = count.value > 1 ? `Log ${index + 1}: ` : '';
         throw new AlertException(prefix + error);
+      }
+      if (hint) {
+        const prefix = count.value > 1 ? `Log ${index + 1}: ` : '';
+        hints.push({ title: `${prefix}Description lacks details`, text: hint });
       }
     }
     const supportedTypes = getSupportedLogTypeOptions(
@@ -90,6 +96,7 @@ export default component$(() => {
       console.error(error);
       warnings.value = [];
     }
+    warnings.value = [...warnings.value, ...hints];
     checking.value = false;
     if (warnings.value.length > 0) {
       showWarnings.value = true;
@@ -116,7 +123,7 @@ export default component$(() => {
         <Title text="Parser" addClasses="mb-4" />
         <div class="-my-4 flex flex-1 flex-col">
           <form
-            class={'m-auto w-full max-w-2xl'}
+            class={'m-auto w-full max-w-form'}
             autocomplete="off"
             preventdefault:submit
             ref={formRef}
