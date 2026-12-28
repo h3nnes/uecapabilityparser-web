@@ -28,6 +28,7 @@ export default component$(({ data, searchId, advancedSearchMode }: Props) => {
   };
 
   const searchValue = useSignal('');
+  const searchTimer = useSignal<number>();
   const filteredData = useSignal<LibraryItem[]>(data);
   const total = data.length;
   const count = useSignal<number>(Math.min(total, 60));
@@ -77,9 +78,11 @@ export default component$(({ data, searchId, advancedSearchMode }: Props) => {
   useVisibleTask$(async () => {
     // Now the first items are visible. A search made before the end has only
     // some of the results, so repeat it.
-    initializeFuzzySearcher(searchId, ['description', 'timestamp'], data).then(
-      () => updateSearch(),
-    );
+    initializeFuzzySearcher(
+      searchId,
+      ['description', 'timestamp', 'logTypes'],
+      data,
+    ).then(() => updateSearch());
 
     while (await bumpCount(document)) {
       await sleep(200);
@@ -110,9 +113,11 @@ export default component$(({ data, searchId, advancedSearchMode }: Props) => {
           placeholder={'Search logs'}
           hidden={false}
           disabled={false}
-          onKeyUp$={(value: string) => {
+          onText$={(value: string) => {
             searchValue.value = value;
-            updateSearch();
+            // Don't search at every change, e.g. while a key is held down
+            clearTimeout(searchTimer.value);
+            searchTimer.value = window.setTimeout(() => updateSearch(), 150);
           }}
         />
       </div>
