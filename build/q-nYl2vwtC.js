@@ -1,0 +1,1 @@
+import{m as o}from"./q-DcufG71d.js";import{S as i}from"./q-DcufG71d.js";import{S as r}from"./q-BNjKRctF.js";const a=async()=>{const[t]=o();t.value=await r.isEditSupported()};export{i as _hW,a as s_LMu06FFv25c};
