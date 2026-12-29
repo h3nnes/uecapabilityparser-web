@@ -474,6 +474,15 @@ export namespace RequestCsv {
   }
 }
 
+export interface RequestDescription {
+  id: string;
+  description: string;
+}
+
+export interface RequestDelete {
+  id: string;
+}
+
 export interface RequestMultiPart {
   inputIndexes: number[];
   type: LogType;

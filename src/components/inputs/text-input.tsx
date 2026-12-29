@@ -8,6 +8,8 @@ interface Props {
   name?: string;
   disabled?: boolean;
   hidden?: boolean;
+  /** Hide what is typed */
+  password?: boolean;
   /** Shown under the field */
   error?: string;
   /** Shown under the field, it isn't an error */
@@ -27,7 +29,7 @@ export default component$((props: Props) => {
         {label}
       </label>
       <input
-        type="text"
+        type={props.password ? 'password' : 'text'}
         id={id}
         placeholder={placeholder}
         value={value}

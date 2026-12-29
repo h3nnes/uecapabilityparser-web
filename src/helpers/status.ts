@@ -48,6 +48,12 @@ export namespace StatusHelper {
     return false;
   };
 
+  /** Only if the server has an admin token */
+  export const isEditSupported = async () => {
+    const status = await getStatus();
+    return status?.endpoints.includes('/store/delete') ?? false;
+  };
+
   export const isMultiPartSupported = async () => {
     const status = await getStatus();
     if (status != null) {

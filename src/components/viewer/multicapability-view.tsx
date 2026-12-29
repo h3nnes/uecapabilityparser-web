@@ -1,6 +1,7 @@
 import { $, component$, useComputed$, useSignal } from '@builder.io/qwik';
 import type { IndexLine, Capabilities } from '~/@types/uecapabilityparser';
 import CapabilityView from './capability-view';
+import EditUpload from './edit-upload';
 import SelectInput from '../inputs/select-input';
 import axios from 'axios';
 import { logTypeToString } from '~/helpers/metadata';
@@ -9,9 +10,11 @@ import { Endpoints } from '~/helpers/endpoints';
 interface Props {
   capabilitiesList: Capabilities[];
   groupDescription?: string;
+  multiId?: string;
 }
 
-export default component$(({ capabilitiesList, groupDescription }: Props) => {
+export default component$((props: Props) => {
+  const { capabilitiesList, groupDescription, multiId } = props;
   const currentIndex = useSignal(0);
   const currentCapabilities = useComputed$(
     () => capabilitiesList?.[currentIndex.value],
@@ -83,6 +86,11 @@ export default component$(({ capabilitiesList, groupDescription }: Props) => {
           />
         </div>
       </div>
+      <EditUpload
+        multiId={multiId}
+        logId={currentCapabilities.value?.id}
+        logCount={capabilitiesList?.length ?? 0}
+      />
       <CapabilityView
         capabilities={currentCapabilities.value}
         inputs={inputs.value}

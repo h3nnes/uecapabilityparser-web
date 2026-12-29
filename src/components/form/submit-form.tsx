@@ -17,6 +17,7 @@ import { checkDescription } from '~/helpers/description';
 export default component$(() => {
   const resultData = useSignal<Capabilities[] | undefined>(undefined);
   const resultGroupDescription = useSignal<string | undefined>(undefined);
+  const resultId = useSignal<string | undefined>(undefined);
   const submitting = useSignal(false);
   const count = useSignal(1);
   const supportedLogTypes = useSignal<LogType[]>([]);
@@ -28,6 +29,7 @@ export default component$(() => {
   const submitFun = $(async (form: HTMLFormElement) => {
     if (submitting.value) return;
     resultData.value = undefined;
+    resultId.value = undefined;
     submitting.value = true;
     try {
       const isMultiPartSupported = await StatusHelper.isMultiPartSupported();
@@ -49,6 +51,7 @@ export default component$(() => {
           () => {
             resultData.value = undefined;
             resultGroupDescription.value = undefined;
+            resultId.value = undefined;
             submitting.value = false;
           },
           { once: true },
@@ -58,6 +61,7 @@ export default component$(() => {
       submitting.value = false;
       resultData.value = capList;
       resultGroupDescription.value = groupDescription;
+      resultId.value = id;
     } catch (error: any) {
       submitting.value = false;
       throw new AlertException(error);
@@ -174,6 +178,7 @@ export default component$(() => {
           <MulticapabilityView
             capabilitiesList={resultData.value}
             groupDescription={resultGroupDescription.value}
+            multiId={resultId.value}
           />
         </>
       )}

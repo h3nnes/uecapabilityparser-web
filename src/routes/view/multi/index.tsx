@@ -75,6 +75,7 @@ export default component$(() => {
                 <MulticapabilityView
                   capabilitiesList={data.capabilitiesList ?? []}
                   groupDescription={data.description}
+                  multiId={data.id}
                 />
               );
             }
