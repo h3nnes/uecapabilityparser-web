@@ -51,7 +51,16 @@ export default component$((props: Props) => {
 
   const columnsIds = [...data.keys()];
   const filters = useStore<string[]>(columnsIds.map(() => ''));
-  const comboFilters = useSignal<ComboFilter[]>([]);
+  // Combo tables filter by chips, the other tables have inputs in the headers
+  const hasChips = Boolean(!noSearch && props.comboType && props.components);
+  const comboFilters = useSignal<ComboFilter[]>(
+    hasChips
+      ? ['dl-components', 'dl-mimo'].reduce<ComboFilter[]>(
+          (filters, kind) => addFilter(filters, kind),
+          [],
+        )
+      : [],
+  );
   const validIds = useComputed$(() => {
     const filterArray = filters;
     // Not the data of the first render, it changes with the log
@@ -88,7 +97,8 @@ export default component$((props: Props) => {
     return props.data[column].map((cell) => getSortKey(cell, mode));
   });
   const sortedIds = useComputed$(() =>
-    sort.value === null
+    // The sort keys may not be ready yet, sortedIds is recomputed when they are
+    sort.value === null || sortKeys.value.length === 0
       ? validIds.value
       : sortRows(validIds.value, sortKeys.value, sort.value.descending),
   );
@@ -122,8 +132,6 @@ export default component$((props: Props) => {
 
   // Key of the filter inputs, it changes to empty them
   const clearCount = useSignal(0);
-  // Combo tables filter by chips, the other tables have inputs in the headers
-  const hasChips = Boolean(!noSearch && props.comboType && props.components);
   const clearFilters = $(() => {
     filters.fill('');
     comboFilters.value = [];
